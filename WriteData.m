@@ -19,7 +19,6 @@ while i<numel(varargin)
         DATAFlag = false;
     elseif strcmpi(varargin{i},'Survival')
         SurvivalFlag = true;
-
     elseif strcmpi(varargin{i},'IdsOnly')
         IdsOnly = true;
         SampleAnnotationFlag = false;
