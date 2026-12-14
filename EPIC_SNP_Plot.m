@@ -46,7 +46,7 @@ else
     for i=1:DATA.nRow-1
         for j=i+1:DATA.nRow
             counter = counter + 1;
-            x(counter) = sum(abs(X_data(i,:)-X_data(j,:)) > 0.5, "omitnan");
+            x(counter) = sum(abs(X_data(i,:)-X_data(j,:)) > 0.7, "omitnan");
         end
     end
     DataType = "Methylation";
