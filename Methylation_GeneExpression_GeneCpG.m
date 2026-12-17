@@ -1,4 +1,4 @@
-function [DATA, DATA_ME, DATA_ALL]= Methylation_GeneExpression_GeneCpG(DATA_M,IdM,GeneCpG,DATA_E,IdE,Truncate,r_cutoff,r_Type)
+function [DATA, DATA_ME, DATA_ALL, SelectedCpGs]= Methylation_GeneExpression_GeneCpG(DATA_M,IdM,GeneCpG,DATA_E,IdE,Truncate,r_cutoff,r_Type)
 
 %Truncate = false;
 % r_cutoff = -0.5;
@@ -49,8 +49,7 @@ if Truncate
     E_Id = cellfun(@(x) x(1:Truncate), E_Id, 'UniformOutput', false);
 end
 [~,M_indx,E_indx] = intersect(M_Id,E_Id,'stable');
-DATA_M
-DATA_E
+
 DATA_M = EditSamplesDATA(DATA_M,DATA_M.RowId(M_indx),'Keep','Stable')
 DATA_E = EditSamplesDATA(DATA_E,DATA_E.RowId(E_indx),'Keep','Stable')
 
@@ -78,7 +77,7 @@ x11 = ones(nGenes,1) * NaN;
 x12 = ones(nGenes,1) * NaN;
 x13 = ones(nGenes,1) * NaN;
 x14 = ones(nGenes,1) * NaN;
-
+SelectedCpGs = cell(nGenes,1);
 
 
 X_E = ones(DATA_E.nRow,nGenes) * NaN;
@@ -110,6 +109,9 @@ parfor i = 1:nGenes
             x3(i) = min(r_Pearson);
             x4(i) = sum(indx_Spearman);
             x5(i) = sum(indx_Pearson);
+
+            SelectedCpGs{i} = DATA_tmp.ColId(indx_Spearman);
+   
             x_mean_methylation_Pearson = mean(x_methylation(:,indx_Spearman),2,'omitnan');
             x_mean_methylation_Spearman = mean(x_methylation(:,indx_Spearman),2,'omitnan');
             [x6(i), x7(i)] = corr(x_gene,x_mean_methylation_Spearman,'rows','pairwise','Type','Spearman');
@@ -139,6 +141,7 @@ DATA.RowId = RowId(indx);
 DATA.RowAnnotation = RowAnnotation(indx,:);
 DATA.X = X(indx,:);
 DATA.nRow = length(DATA.RowId);
+SelectedCpGs = SelectedCpGs(indx);
 
 DATA_ALL.AllCorrSpearman = AllCorrSpearman(indx);
 DATA_ALL.AllMethylationRange = AllMethylationRange(indx);
